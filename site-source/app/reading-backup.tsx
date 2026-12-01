@@ -1,0 +1,10 @@
+"use client";
+import {useState} from "react";
+import {paperLibrary} from "./paper-library";
+import {useReadingLibrary} from "./reading-state";
+export function ReadingBackup(){
+ const {library}=useReadingLibrary();const [message,setMessage]=useState("");
+ function save(){const u=URL.createObjectURL(new Blob([JSON.stringify({format:"neurobrief-reading-v1",records:library},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="neurobrief-reading.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+ async function restore(file:File){try{if(file.size>2_000_000)throw Error("备份文件超过 2 MB");const data=JSON.parse(await file.text());if(data.format!=="neurobrief-reading-v1"||!data.records||typeof data.records!=="object"||Array.isArray(data.records))throw Error("不是有效的 NeuroBrief 备份");const current=JSON.parse(localStorage.getItem("neurodecode-reading-library")||"{}");let count=0;for(const p of paperLibrary){const record=data.records[p.id];if(!record||typeof record!=="object")continue;const valid:Record<string,boolean|string>={};for(const field of ["favorite","later","read"]){if(typeof record[field]==="boolean")valid[field]=record[field];}if(!Object.keys(valid).length)continue;const existing=current[p.id];if(existing?.updatedAt&&record.updatedAt&&existing.updatedAt>record.updatedAt)continue;valid.updatedAt=typeof record.updatedAt==="string"&&Number.isFinite(Date.parse(record.updatedAt))?record.updatedAt:new Date().toISOString();current[p.id]=valid;count++;}localStorage.setItem("neurodecode-reading-library",JSON.stringify(current));window.dispatchEvent(new Event("neurodecode-reading-library-change"));setMessage(`已合并 ${count} 条记录；保留本机较新的记录。`);}catch(e){setMessage(e instanceof Error?e.message:"导入失败");}}
+ return <div className="mapEntry"><div><strong>阅读记录备份</strong><p>导出后可在另一浏览器导入；不会上传记录。</p><p role="status">{message}</p></div><div><button onClick={save}>导出记录</button><label style={{display:"block",marginTop:12}}>导入 JSON 备份<input aria-label="导入阅读记录" type="file" accept="application/json,.json" onChange={e=>{const f=e.target.files?.[0];if(f)void restore(f);e.target.value="";}}/></label></div></div>;
+}
