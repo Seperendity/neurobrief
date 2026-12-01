@@ -7,23 +7,26 @@ export function ResearchIdeaPanel({ issueDate }: { issueDate: string }) {
   if (!idea) return null;
 
   return (
-    <section key={idea.date} className="ideaPanel" aria-labelledby="idea-question" id="research-idea">
+    <section
+      key={idea.date}
+      id="research-idea"
+      className="ideaPanel"
+      aria-labelledby="idea-label idea-question"
+      tabIndex={0}
+    >
       <header className="ideaMeta">
-        <span>研究灵感</span>
-        <time dateTime={idea.date}>{idea.date.replaceAll("-", ".")}</time>
+        <span id="idea-label">研究灵感</span>
+        <Link href={paperReadingHref(idea.source.paperId)} aria-label={`灵感来源：${idea.source.label}`}>
+          {idea.source.label}
+        </Link>
+        <span className="ideaHint">滚动阅读</span>
       </header>
       <h2 id="idea-question">{idea.question}</h2>
-      <p className="ideaLead">{idea.lead}</p>
-      <div className="ideaSource">灵感来源 <Link href={paperReadingHref(idea.source.paperId)}>{idea.source.label}</Link></div>
-      <details className="ideaDetails">
-        <summary><span className="ideaWhenClosed">展开实验思路</span><span className="ideaWhenOpen">收起实验思路</span></summary>
-        <dl>
-          <dt>论文启发</dt><dd>{idea.origin}</dd>
-          <dt>最小实验</dt><dd>{idea.experiment}</dd>
-          <dt>如何判断</dt><dd>{idea.decision}</dd>
-          <dt>验证边界</dt><dd>{idea.scope}</dd>
-        </dl>
-      </details>
+      <p><strong>最小实验</strong>{idea.experiment}</p>
+      <p><strong>如何判断</strong>{idea.decision}</p>
+      <p><strong>研究假设</strong>{idea.lead}</p>
+      <p><strong>论文启发</strong>{idea.origin}</p>
+      <p><strong>验证边界</strong>{idea.scope}</p>
     </section>
   );
 }

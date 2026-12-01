@@ -126,9 +126,8 @@ export default function Home() {
               </div>
               {readingHighlights.length > 0 ? <ul>{readingHighlights.map((item) => <li key={item.title}><strong>{item.title}</strong><p>{item.text}</p></li>)}</ul> : <p>本期暂无值得重点阅读的高相关新增论文，可从左侧归档继续阅读往期内容。</p>}
             </section>
+            <ResearchIdeaPanel issueDate={digest.date} />
           </div>
-
-          <ResearchIdeaPanel issueDate={digest.date} />
 
           <div className="mapEntry"><div><strong>从论文发现到研究比较</strong><p>跨期搜索全部收录，探索研究分布，比较实验条件与原文证据。</p></div><Link href="/explore">打开论文库与研究地图 →</Link></div><div className="toolbar">
             <label><span aria-hidden="true">⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="搜索本期论文" placeholder="搜索本期论文；跨期检索请进入论文库" /></label>
